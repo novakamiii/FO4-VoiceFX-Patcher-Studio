@@ -1,0 +1,2 @@
+# Build-only dependency. End users do not need Python or pip on Windows.
+pyinstaller==6.22.3
