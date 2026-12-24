@@ -1,9 +1,9 @@
 name: CI
 
-# Release binaries are built LOCALLY (see PUBLISHING_GUIDE.md — a native
-# mingw cross-compile, chosen because PyInstaller onefile binaries were being
-# false-flagged by Nexus's automated AV checks). CI verifies tests, the INI
-# byte-parity gate, and a canary Windows build; it does not produce releases.
+# CI verifies tests, the INI byte-parity gate, and builds. Pushing a v* tag
+# publishes a GitHub release with the changelog section and a CI-built
+# Windows EXE (see PUBLISHING_GUIDE.md; a local mingw cross-compile remains
+# available via tools/package-release.sh for manual builds).
 
 on:
   workflow_dispatch:
@@ -55,3 +55,53 @@ jobs:
           name: VoiceFX_Patcher_Studio_windows_canary
           path: target/release/VoiceFX_Patcher_Studio.exe
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test-linux, canary-windows]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: VoiceFX_Patcher_Studio_windows_canary
+          path: package
+
+      - name: Extract release notes from CHANGELOG.md
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          {
+            echo "VoiceFX Patcher Studio ${VERSION}"
+            echo
+            awk -v ver="$VERSION" '$0 ~ "^## " ver {flag=1; next} /^## / && flag {exit} flag' CHANGELOG.md
+            echo
+            echo "Corresponding source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}"
+          } > RELEASE_BODY.md
+
+      - name: Package release ZIP
+        shell: pwsh
+        run: |
+          $version = "${env:GITHUB_REF_NAME}" -replace '^v',''
+          $base = "VoiceFX_Patcher_Studio_${version}_Windows_x64"
+          New-Item -ItemType Directory -Force -Path "package/$base" | Out-Null
+          Move-Item package/VoiceFX_Patcher_Studio.exe "package/$base/VoiceFX_Patcher_Studio.exe"
+          Copy-Item README.md, CHANGELOG.md, LICENSE, AI_DISCLOSURE.md "package/$base/"
+          "Corresponding source: ${env:GITHUB_SERVER_URL}/${env:GITHUB_REPOSITORY}/tree/${env:GITHUB_REF_NAME}" |
+            Set-Content "package/$base/SOURCE_CODE.txt"
+          Compress-Archive -Path "package/$base" -DestinationPath "$base.zip"
+          (Get-FileHash "$base.zip" -Algorithm SHA256).Hash.ToLower() |
+            Set-Content "$base.zip.sha256"
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_BODY.md
+          files: |
+            *.zip
+            *.zip.sha256
