@@ -28,6 +28,9 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+      - name: Install Python Tk for the parity harness
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+
       - name: INI byte-parity against the 1.0.0 Python implementation
         run: python3 tools/parity_dump.py --check
 

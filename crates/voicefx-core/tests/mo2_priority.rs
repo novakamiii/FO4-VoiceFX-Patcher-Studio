@@ -206,7 +206,9 @@ fn no_modlist_duplicate_emits_exact_warning() {
         collect_plugin_candidates(Some(&root), Some(&profile), None, None, false, None, None);
     assert_eq!(collected.infos.len(), 1);
     assert_eq!(collected.infos[0].mod_name, "Mod B");
-    let winner_path = root.join("mods/Mod B/Shared.esp");
+    // Component-wise join: a single string keeps '/' separators on Windows,
+    // which would not match the walked path's rendering.
+    let winner_path = root.join("mods").join("Mod B").join("Shared.esp");
     assert_eq!(
         collected.warnings,
         vec![format!(
