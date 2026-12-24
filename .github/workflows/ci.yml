@@ -37,6 +37,13 @@ jobs:
       - name: Linux release build
         run: cargo build --release -p voicefx-gui
 
+      - name: Upload Linux build
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceFX_Patcher_Studio_linux_canary
+          path: target/release/VoiceFX_Patcher_Studio
+          if-no-files-found: error
+
   canary-windows:
     runs-on: windows-latest
     steps:
@@ -75,6 +82,12 @@ jobs:
           name: VoiceFX_Patcher_Studio_windows_canary
           path: package
 
+      - name: Download Linux build
+        uses: actions/download-artifact@v4
+        with:
+          name: VoiceFX_Patcher_Studio_linux_canary
+          path: package-linux
+
       - name: Extract release notes from CHANGELOG.md
         shell: bash
         run: |
@@ -87,19 +100,30 @@ jobs:
             echo "Corresponding source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}"
           } > RELEASE_BODY.md
 
-      - name: Package release ZIP
+      - name: Package release ZIPs (Windows + Linux)
         shell: pwsh
         run: |
           $version = "${env:GITHUB_REF_NAME}" -replace '^v',''
-          $base = "VoiceFX_Patcher_Studio_${version}_Windows_x64"
-          New-Item -ItemType Directory -Force -Path "package/$base" | Out-Null
-          Move-Item package/VoiceFX_Patcher_Studio.exe "package/$base/VoiceFX_Patcher_Studio.exe"
-          Copy-Item README.md, CHANGELOG.md, LICENSE, AI_DISCLOSURE.md "package/$base/"
           "Corresponding source: ${env:GITHUB_SERVER_URL}/${env:GITHUB_REPOSITORY}/tree/${env:GITHUB_REF_NAME}" |
-            Set-Content "package/$base/SOURCE_CODE.txt"
-          Compress-Archive -Path "package/$base" -DestinationPath "$base.zip"
-          (Get-FileHash "$base.zip" -Algorithm SHA256).Hash.ToLower() |
-            Set-Content "$base.zip.sha256"
+            Set-Content SOURCE_CODE.txt
+
+          $winBase = "VoiceFX_Patcher_Studio_${version}_Windows_x64"
+          New-Item -ItemType Directory -Force -Path "package/$winBase" | Out-Null
+          Move-Item package/VoiceFX_Patcher_Studio.exe "package/$winBase/VoiceFX_Patcher_Studio.exe"
+          Copy-Item README.md, CHANGELOG.md, LICENSE, AI_DISCLOSURE.md "package/$winBase/"
+          Copy-Item SOURCE_CODE.txt "package/$winBase/"
+          Compress-Archive -Path "package/$winBase" -DestinationPath "$winBase.zip"
+          (Get-FileHash "$winBase.zip" -Algorithm SHA256).Hash.ToLower() |
+            Set-Content "$winBase.zip.sha256"
+
+          $linuxBase = "VoiceFX_Patcher_Studio_${version}_Linux_x64"
+          New-Item -ItemType Directory -Force -Path "package/$linuxBase" | Out-Null
+          Move-Item package-linux/VoiceFX_Patcher_Studio "package/$linuxBase/VoiceFX_Patcher_Studio"
+          Copy-Item README.md, CHANGELOG.md, LICENSE, AI_DISCLOSURE.md "package/$linuxBase/"
+          Copy-Item SOURCE_CODE.txt "package/$linuxBase/"
+          Compress-Archive -Path "package/$linuxBase" -DestinationPath "$linuxBase.zip"
+          (Get-FileHash "$linuxBase.zip" -Algorithm SHA256).Hash.ToLower() |
+            Set-Content "$linuxBase.zip.sha256"
 
       - name: Create release
         uses: softprops/action-gh-release@v2
