@@ -180,7 +180,9 @@ fn ini_output_matches_python_byte_for_byte() {
     for entry in entries {
         let path = entry.unwrap().path();
         let name = path.file_stem().unwrap().to_string_lossy().into_owned();
-        let expected = std::fs::read_to_string(&path).unwrap();
+        // Normalize against any CRLF the checkout may carry (the canonical
+        // emitter form is LF; .gitattributes pins it, this is belt and braces).
+        let expected = std::fs::read_to_string(&path).unwrap().replace("\r\n", "\n");
         let (_, assignments, removals, removal_targets, all_profiles) = scenarios
             .iter()
             .find(|(id, ..)| *id == name)

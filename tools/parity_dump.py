@@ -87,7 +87,7 @@ def main() -> None:
         out.mkdir(parents=True, exist_ok=True)
     for name, (assignments, removals, removal_targets, all_profiles) in scenarios.items():
         text = mod.build_ini(assignments, removals, removal_targets, all_profiles)
-        (out / f"{name}.ini").write_text(text, encoding="utf-8")
+        (out / f"{name}.ini").write_text(text, encoding="utf-8", newline="\n")
 
     if args.check:
         failures = [

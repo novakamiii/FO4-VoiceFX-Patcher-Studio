@@ -1,0 +1,6 @@
+# Normalize all text files to LF in the repository and on checkout —
+# byte-parity fixtures and shell scripts must not gain CRLF on Windows.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.zip binary
