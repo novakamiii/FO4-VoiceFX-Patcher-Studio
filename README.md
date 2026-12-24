@@ -8,7 +8,7 @@ Version 2.0.0 is a complete Rust rewrite of the 1.0.0 Python edition. The genera
 
 **Windows users:** download the standalone `VoiceFX_Patcher_Studio.exe` package from the [GitHub Releases](https://github.com/novakamiii/FO4-VoiceFX-Patcher-Studio/releases) page. No runtime installation is required.
 
-**Linux users:** build from source with a Rust toolchain (see [Linux installation](#linux-installation)).
+**Linux users:** download the Linux ZIP from the same release and run the binary (see [Linux installation](#linux-installation)), or build from source with a Rust toolchain.
 
 ## What it does
 
@@ -35,11 +35,22 @@ The Windows EXE is a native Rust build with no bundled interpreter. On first lau
 
 ## Linux installation
 
-Requirements:
+**From the release ZIP:**
+
+1. Download `VoiceFX_Patcher_Studio_2.0.0_Linux_x64.zip` from the latest GitHub Release or the Nexus Mods file page.
+2. Extract the ZIP to a normal folder.
+3. Make the binary executable and run it:
+
+```bash
+chmod +x VoiceFX_Patcher_Studio
+./VoiceFX_Patcher_Studio
+```
+
+(The ZIP packaging does not carry the executable bit, so `chmod +x` is required once after extraction.)
+
+**From source:**
 
 - A Rust toolchain (<https://rustup.rs>) and the standard build prerequisites for your distribution.
-
-From the source folder:
 
 ```bash
 cargo run --release -p voicefx-gui
