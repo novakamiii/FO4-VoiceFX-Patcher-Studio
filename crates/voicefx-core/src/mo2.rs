@@ -653,9 +653,11 @@ mod tests {
         std::fs::write(root.join("cache/B.esp"), b"").unwrap();
         std::fs::write(root.join("cache/C.ini"), b"").unwrap();
         std::fs::write(root.join("Sub/D.esm"), b"").unwrap();
-        let found: Vec<String> = walk_plugins(&root)
+        let mut found: Vec<String> = walk_plugins(&root)
             .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
             .collect();
-        assert_eq!(found, vec!["A.esp", "D.esm"]);
+        // walkdir yields readdir order — not guaranteed to be sorted.
+        found.sort();
+        assert_eq!(found, ["A.esp", "D.esm"]);
     }
 }

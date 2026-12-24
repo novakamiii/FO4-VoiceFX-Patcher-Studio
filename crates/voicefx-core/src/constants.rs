@@ -67,9 +67,11 @@ mod tests {
 
     #[test]
     fn robco_armor_relative_matches_python_path() {
-        assert_eq!(
-            robco_armor_relative().to_str(),
-            Some("F4SE/Plugins/RobCo_Patcher/armor")
-        );
+        // Component-wise comparison: separators render differently per
+        // platform (Python's pathlib renders the same way).
+        let expected: PathBuf = ["F4SE", "Plugins", "RobCo_Patcher", "armor"]
+            .into_iter()
+            .collect();
+        assert_eq!(robco_armor_relative(), expected);
     }
 }

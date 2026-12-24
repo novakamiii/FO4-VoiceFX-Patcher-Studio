@@ -12,7 +12,10 @@ fn main() {
     }
     let mut resource = winresource::WindowsResource::new();
     resource.set_icon("ranger-icon.ico");
-    resource.set("FileDescription", "Fallout 4 VoiceFX and RobCo Patcher Configuration Tool");
+    resource.set(
+        "FileDescription",
+        "Fallout 4 VoiceFX and RobCo Patcher Configuration Tool",
+    );
     resource.set("ProductName", "VoiceFX Patcher Studio");
     resource.set("CompanyName", "VoiceFX Patcher Studio");
     resource.set("OriginalFilename", "VoiceFX_Patcher_Studio.exe");
