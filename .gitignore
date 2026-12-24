@@ -1,11 +1,19 @@
+# Python (deprecated 1.0.0 edition, archived under python/)
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
 venv/
-build/
-dist/
-*.spec
+
+# Build artifacts
+/target/
+/dist/
 *.log
+
+# OS
 .DS_Store
 Thumbs.db
+
+# Internal publishing drafts (kept out of the public repo)
+PUBLISHING_GUIDE.md
+NEXUS_PAGE_DRAFT.md

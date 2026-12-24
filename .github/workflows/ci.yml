@@ -1,0 +1,57 @@
+name: CI
+
+# Release binaries are built LOCALLY (see PUBLISHING_GUIDE.md — a native
+# mingw cross-compile, chosen because PyInstaller onefile binaries were being
+# false-flagged by Nexus's automated AV checks). CI verifies tests, the INI
+# byte-parity gate, and a canary Windows build; it does not produce releases.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: INI byte-parity against the 1.0.0 Python implementation
+        run: python3 tools/parity_dump.py --check
+
+      - name: Linux release build
+        run: cargo build --release -p voicefx-gui
+
+  canary-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Canary release build (MSVC host target)
+        run: cargo build --release -p voicefx-gui
+
+      - name: Upload canary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceFX_Patcher_Studio_windows_canary
+          path: target/release/VoiceFX_Patcher_Studio.exe
+          if-no-files-found: error

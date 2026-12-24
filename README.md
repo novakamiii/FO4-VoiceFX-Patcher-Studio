@@ -1,12 +1,14 @@
-# VoiceFX Patcher Studio 1.0.0
+# VoiceFX Patcher Studio 2.0.0
 
-A desktop utility for Fallout 4 that scans ESP/ESL/ESM plugins, assigns or removes VoiceFX Framework armor profiles, audits existing VoiceFX/RobCo assignments, and exports RobCo Patcher armor INI files.
+A native desktop utility for Fallout 4 that scans ESP/ESL/ESM plugins, assigns or removes VoiceFX Framework armor profiles, audits existing VoiceFX/RobCo assignments, and exports RobCo Patcher armor INI files.
 
 **License:** GNU General Public License v3.0 only (`GPL-3.0-only`). See [`LICENSE`](LICENSE) for the complete terms.
 
-**Windows users:** download the standalone `VoiceFX_Patcher_Studio.exe` package from the [GitHub Releases](https://github.com/YOUR_GITHUB_USERNAME/VoiceFX-Patcher-Studio/releases) page. Python does not need to be installed.
+Version 2.0.0 is a complete Rust rewrite of the 1.0.0 Python edition. The generated INI output is verified byte-identical to 1.0.0 by an automated parity test, and a 1.0.0 installation's settings file is picked up unchanged.
 
-**Linux users:** use `run.sh`. Python 3.10+ and Tkinter are required; the application has no third-party runtime Python dependencies.
+**Windows users:** download the standalone `VoiceFX_Patcher_Studio.exe` package from the [GitHub Releases](https://github.com/novakamiii/FO4-VoiceFX-Patcher-Studio/releases) page. No runtime installation is required.
+
+**Linux users:** build from source with a Rust toolchain (see [Linux installation](#linux-installation)).
 
 ## What it does
 
@@ -16,44 +18,31 @@ A desktop utility for Fallout 4 that scans ESP/ESL/ESM plugins, assigns or remov
 - Discovers VoiceFX profile keywords and provides a searchable, category-filtered profile picker.
 - Suggests profiles for headwear records; suggestions are conservative and can be changed manually.
 - Assigns a selected VoiceFX profile to one or more armor records.
-- Removes one selected profile or all known VoiceFX profiles from selected armor records.
-- Audits existing plugin keywords and RobCo Patcher armor INIs for exact and possible broad conflicts.
-- Exports a RobCo Patcher INI or creates an MO2-ready patch mod.
+- Removes one selected profile or all recognized profiles from selected records.
+- Audits existing plugin keyword assignments and RobCo armor INIs for exact and possible broad conflicts.
+- Exports a standalone RobCo Patcher INI or creates an MO2-ready patch mod.
+- Cancels a running scan.
 
 The app only reads plugin files and writes its own INI/configuration output. It does not edit ESP/ESL/ESM files or redistribute assets from other mods. It does not contact the internet.
 
 ## Windows installation
 
-1. Download `VoiceFX_Patcher_Studio_1.0.0_Windows_x64.zip` from the latest GitHub Release or the Nexus Mods file page.
+1. Download `VoiceFX_Patcher_Studio_2.0.0_Windows_x64.zip` from the latest GitHub Release or the Nexus Mods file page.
 2. Extract the ZIP to a normal folder (do not run the EXE from inside the ZIP).
 3. Double-click `VoiceFX_Patcher_Studio.exe`.
 
-The Windows EXE is built with PyInstaller as a self-contained, single-file GUI application. End users do not need to install Python or pip packages. On first launch, Windows may display a SmartScreen warning because the executable is not code-signed. Only run it if it came from the project's official release page and its checksum matches the published checksum, when provided.
+The Windows EXE is a native Rust build with no bundled interpreter. On first launch, Windows may display a SmartScreen warning because the executable is not code-signed. Only run it if it came from the project's official release page and its checksum matches the published checksum, when provided.
 
 ## Linux installation
 
 Requirements:
 
-- Python 3.10 or newer
-- Tkinter
+- A Rust toolchain (<https://rustup.rs>) and the standard build prerequisites for your distribution.
 
-On Arch/CachyOS, install Tkinter if `import tkinter` fails:
-
-```bash
-sudo pacman -S tk
-```
-
-Extract the source ZIP, then run:
+From the source folder:
 
 ```bash
-chmod +x run.sh
-./run.sh
-```
-
-Or start it directly:
-
-```bash
-python3 voicefx_patcher_studio.py
+cargo run --release -p voicefx-gui
 ```
 
 ## Basic workflow
@@ -109,10 +98,10 @@ The **Create MO2-ready patch mod** option creates:
 
 Enable the generated mod in MO2's left pane. No ESP/ESL plugin is created.
 
-## Dependencies and credits
+## Credits and dependencies
 
-- VoiceFX Framework supplies the in-game audio profiles.
-- RobCo Patcher applies the generated INI changes at runtime.
+- [VoiceFX Framework](https://www.nexusmods.com/fallout4/mods/108637) by [cwmlolzlz](https://www.nexusmods.com/profile/cwmlolzlz) supplies the in-game audio profiles.
+- [RobCo Patcher](https://www.nexusmods.com/fallout4/mods/69798) by [Zzyxzz](https://www.nexusmods.com/profile/Zzyxzz) applies the generated INI changes at runtime.
 - MO2 support reads MO2 profile metadata; MO2 itself is optional.
 
 This application is an independent utility. It is not affiliated with or endorsed by the authors of VoiceFX Framework, RobCo Patcher, Mod Organizer 2, or Bethesda.
@@ -127,16 +116,18 @@ This application is an independent utility. It is not affiliated with or endorse
 
 ## AI development disclosure
 
-Generative AI (OpenAI Codex) was used extensively to generate and revise the majority of the Python application code and GUI. AI was also used for tests, defect analysis, packaging/release automation, and documentation. The project maintainer supplied requirements and design direction, tested iterative builds, reported defects, reviewed changes, and directed corrections. The appropriate Nexus Mods classifications are **AI-Generated Content** for the majority-AI-generated code/UI and **AI Media** for the AI-drafted page description. No AI-generated in-game voice lines, audio, textures, meshes, or other game assets are included. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the detailed breakdown.
+Generative AI (OpenAI Codex) produced the majority of the 1.0.0 Python application code and GUI; the 2.0.0 Rust rewrite was built with OpenCode (NVIDIA NIM — GLM 5.3 Flash), covering its code, tests, and packaging automation. The application icon and the Nexus page banner/thumbnail feature an AI-generated, AI-enhanced ranger helmet based on a reference image of the Fallout: New Vegas elite ranger armor; the banner text, background, and other elements are not AI-generated. The project maintainer supplied requirements and design direction, tested iterative builds, reported defects, and directed corrections. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the detailed breakdown.
 
 ## Development and testing
 
-Run the regression suite:
-
 ```bash
-python3 -m unittest -v test_core.py
+cargo test --workspace
 ```
 
-Runtime dependencies: Python standard library and Tkinter only.
+The Rust INI emitter is verified byte-identical to the 1.0.0 Python implementation:
 
-To build the Windows EXE locally on Windows, run `build_windows.bat`. The GitHub Actions workflow also builds a Windows x64 release package when a `v*` tag is pushed.
+```bash
+python3 tools/parity_dump.py --check
+```
+
+The deprecated 1.0.0 Python edition is archived under [`python/`](python/) for reference (Python 3.10+ and Tkinter required).

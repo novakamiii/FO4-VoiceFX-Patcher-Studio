@@ -1,0 +1,15 @@
+[package]
+name = "voicefx-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Fallout 4 plugin parsing, MO2 virtual-Data resolution, and RobCo Patcher INI logic for VoiceFX Patcher Studio."
+
+[dependencies]
+flate2 = { workspace = true }
+regex = { workspace = true }
+thiserror = { workspace = true }
+walkdir = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
